@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Montador de Treino</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #1c1d1f;
+      --surf: #26282b;
+      --surf2: #303337;
+      --line: #3a3d42;
+      --txt: #eceae6;
+      --mute: #9a9ea5;
+      --or: #ff7a1a;
+      --or2: #ff9a4d;
+      --ink: #1c1d1f;
+      color-scheme: dark;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--txt);
+      font: 16px/1.4 Barlow, system-ui, sans-serif;
+      min-height: 100vh
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 110px
+    }
+
+    h1 {
+      font: 700 30px/1 'Barlow Condensed', sans-serif;
+      margin: 4px 0 2px;
+      letter-spacing: .5px
+    }
+
+    .sub {
+      color: var(--mute);
+      font-size: 14px;
+      margin: 0 0 14px
+    }
+
+    .days {
+      display: flex;
+      gap: 6px;
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      background: var(--bg);
+      padding: 8px 0;
+      z-index: 5
+    }
+
+    .day {
+      flex: 1;
+      border: 1px solid var(--line);
+      background: var(--surf);
+      color: var(--mute);
+      border-radius: 10px;
+      padding: 8px 0 6px;
+      font: 600 14px Barlow;
+      text-align: center;
+      cursor: pointer;
+      position: relative
+    }
+
+    .day small {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: .8
+    }
+
+    .day.on {
+      background: var(--or);
+      color: var(--ink);
+      border-color: var(--or)
+    }
+
+    .day.has::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--or)
+    }
+
+    .day.on.has::after {
+      background: var(--ink)
+    }
+
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 10px 2px 8px
+    }
+
+    .bar h2 {
+      font: 700 22px 'Barlow Condensed';
+      margin: 0
+    }
+
+    .bar span {
+      color: var(--mute);
+      font-size: 13px
+    }
+
+    .card {
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--or);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px
+    }
+
+    .card.done {
+      border-left-color: #5b5f66;
+      opacity: .6
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px
+    }
+
+    .chk {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 2px solid var(--line);
+      background: none;
+      color: var(--ink);
+      font-weight: 700;
+      flex: none;
+      cursor: pointer;
+      padding: 0
+    }
+
+    .done .chk {
+      background: var(--or);
+      border-color: var(--or)
+    }
+
+    .nm {
+      flex: 1;
+      font-weight: 600;
+      font-size: 17px
+    }
+
+    .nm small {
+      display: block;
+      color: var(--mute);
+      font-weight: 400;
+      font-size: 12px
+    }
+
+    .x {
+      background: none;
+      border: 0;
+      color: var(--mute);
+      font-size: 22px;
+      padding: 4px 8px;
+      cursor: pointer
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px
+    }
+
+    .f label {
+      display: block;
+      font-size: 12px;
+      color: var(--mute);
+      margin-bottom: 3px
+    }
+
+    .st {
+      display: flex;
+      background: var(--surf2);
+      border-radius: 9px;
+      overflow: hidden
+    }
+
+    .st button {
+      width: 30px;
+      background: none;
+      border: 0;
+      color: var(--or);
+      font: 700 20px Barlow;
+      cursor: pointer
+    }
+
+    .st input {
+      min-width: 0;
+      width: 100%;
+      background: none;
+      border: 0;
+      color: var(--txt);
+      text-align: center;
+      font: 700 18px Barlow;
+      padding: 9px 0
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid var(--or);
+      outline-offset: -2px
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--mute);
+      padding: 40px 20px;
+      border: 1px dashed var(--line);
+      border-radius: 12px
+    }
+
+    .empty b {
+      display: block;
+      color: var(--txt);
+      font: 700 20px 'Barlow Condensed';
+      margin-bottom: 4px
+    }
+
+    .fab {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      background: var(--or);
+      color: var(--ink);
+      border: 0;
+      border-radius: 30px;
+      padding: 15px 28px;
+      font: 700 17px Barlow;
+      box-shadow: 0 6px 20px #0008;
+      cursor: pointer
+    }
+
+    .link {
+      background: none;
+      border: 0;
+      color: var(--mute);
+      font: 500 13px Barlow;
+      text-decoration: underline;
+      margin: 8px auto 0;
+      display: block;
+      cursor: pointer
+    }
+
+    .sheet {
+      position: fixed;
+      inset: 0;
+      background: #000a;
+      display: none;
+      align-items: flex-end;
+      z-index: 20
+    }
+
+    .sheet.open {
+      display: flex
+    }
+
+    .panel {
+      background: var(--bg);
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      border-radius: 18px 18px 0 0;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    .ph {
+      padding: 14px 14px 8px;
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .ph input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--txt);
+      font: 16px Barlow;
+      padding: 11px
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 0 14px 10px
+    }
+
+    .chip {
+      flex: none;
+      border: 1px solid var(--line);
+      background: var(--surf);
+      color: var(--mute);
+      border-radius: 20px;
+      padding: 6px 13px;
+      font: 500 14px Barlow;
+      cursor: pointer
+    }
+
+    .chip.on {
+      background: var(--or);
+      color: var(--ink);
+      border-color: var(--or)
+    }
+
+    .list {
+      overflow-y: auto;
+      padding: 0 14px 14px
+    }
+
+    .it {
+      width: 100%;
+      text-align: left;
+      background: var(--surf);
+      border: 1px solid var(--line);
+      color: var(--txt);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 6px;
+      font: 500 16px Barlow;
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer
+    }
+
+    .it small {
+      color: var(--mute)
+    }
+
+    .it:active {
+      border-color: var(--or)
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surf2);
+      border: 1px solid var(--or);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+      z-index: 30
+    }
+
+    .toast.on {
+      opacity: 1
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>Montador de treino</h1>
+    <p class="sub">Escolha o dia, monte os exercícios e anote carga e repetições.</p>
+    <div class="days" id="days"></div>
+    <div class="bar">
+      <h2 id="dayName"></h2><span id="summary"></span>
+    </div>
+    <div id="list"></div>
+    <button class="link" id="clear">Limpar este dia</button>
+  </div>
+  <button class="fab" id="add">+ Adicionar exercício</button>
+
+  <div class="sheet" id="sheet">
+    <div class="panel">
+      <div class="ph"><input id="q" placeholder="Buscar ou criar exercício" autocomplete="off"><button class="x"
+          id="close" aria-label="Fechar">✕</button></div>
+      <div class="chips" id="chips"></div>
+      <div class="list" id="catalog"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DAYS = [["Seg", "Segunda-feira"], ["Ter", "Terça-feira"], ["Qua", "Quarta-feira"], ["Qui", "Quinta-feira"], ["Sex", "Sexta-feira"], ["Sáb", "Sábado"], ["Dom", "Domingo"]];
+    const CAT = {
+      "Pernas": ["Agachamento livre", "Agachamento no Smith", "Agachamento hack", "Agachamento búlgaro", "Agachamento sumô", "Leg press 45°", "Cadeira extensora", "Mesa flexora", "Cadeira flexora", "Stiff", "Levantamento terra", "Afundo", "Passada", "Elevação pélvica", "Cadeira abdutora", "Cadeira adutora", "Panturrilha em pé", "Panturrilha sentado", "Goblet squat"],
+      "Peito": ["Supino reto", "Supino inclinado", "Crucifixo", "Crossover"],
+      "Costas": ["Puxada frontal", "Remada curvada", "Remada baixa", "Barra fixa"],
+      "Ombros": ["Desenvolvimento", "Elevação lateral", "Elevação frontal"],
+      "Braços": ["Rosca direta", "Rosca martelo", "Tríceps pulley", "Tríceps testa"],
+      "Abdômen": ["Abdominal supra", "Prancha", "Elevação de pernas"]
+    };
+    const KEY = "montador-treino-v1";
+    let S = { day: (new Date().getDay() + 6) % 7, plan: {} };
+    try { const r = localStorage.getItem(KEY); if (r) { const p = JSON.parse(r); if (p && p.plan) S = p } } catch (e) { }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } };
+    const $ = id => document.getElementById(id);
+    const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const cur = () => S.plan[S.day] || (S.plan[S.day] = []);
+    let filter = "Pernas";
+
+    function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 1400) }
+
+    function renderDays() {
+      $("days").innerHTML = DAYS.map((d, i) => `<button class="day ${i === S.day ? "on" : ""} ${(S.plan[i] || []).length ? "has" : ""}" data-d="${i}">${d[0]}</button>`).join("");
+    }
+    function stepper(i, k, label, step, val) {
+      return `<div class="f"><label>${label}</label><div class="st"><button data-i="${i}" data-k="${k}" data-s="${-step}">−</button><input type="number" inputmode="decimal" min="0" step="any" value="${val}" data-i="${i}" data-k="${k}"><button data-i="${i}" data-k="${k}" data-s="${step}">+</button></div></div>`;
+    }
+    function render() {
+      renderDays();
+      $("dayName").textContent = DAYS[S.day][1];
+      const L = cur();
+      const done = L.filter(e => e.done).length;
+      $("summary").textContent = L.length ? `${done}/${L.length} feitos` : "";
+      $("list").innerHTML = L.length ? L.map((e, i) => `
+ <div class="card ${e.done ? "done" : ""}">
+  <div class="top"><button class="chk" data-chk="${i}" aria-label="Marcar como feito">${e.done ? "✓" : ""}</button>
+   <div class="nm">${esc(e.name)}<small>${esc(e.group || "")}</small></div>
+   <button class="x" data-del="${i}" aria-label="Remover">✕</button></div>
+  <div class="row">${stepper(i, "sets", "Séries", 1, e.sets)}${stepper(i, "reps", "Reps", 1, e.reps)}${stepper(i, "kg", "Peso (kg)", 2.5, e.kg)}</div>
+ </div>`).join("") : `<div class="empty"><b>Dia livre</b>Toque em “Adicionar exercício” para montar o treino de ${DAYS[S.day][1].toLowerCase()}.</div>`;
+    }
+
+    document.addEventListener("click", ev => {
+      const t = ev.target.closest("button"); if (!t) return;
+      if (t.dataset.d !== undefined) { S.day = +t.dataset.d; save(); render(); return }
+      if (t.dataset.chk !== undefined) { const e = cur()[+t.dataset.chk]; e.done = !e.done; save(); render(); return }
+      if (t.dataset.del !== undefined) { cur().splice(+t.dataset.del, 1); save(); render(); toast("Exercício removido"); return }
+      if (t.dataset.s !== undefined) {
+        const e = cur()[+t.dataset.i], k = t.dataset.k;
+        let v = Math.max(0, Math.round(((+e[k] || 0) + +t.dataset.s) * 100) / 100);
+        e[k] = v; save();
+        t.parentElement.querySelector("input").value = v; return
+      }
+    });
+    document.addEventListener("input", ev => {
+      const t = ev.target;
+      if (t.dataset && t.dataset.k && t.dataset.i !== undefined) {
+        const v = parseFloat(String(t.value).replace(",", "."));
+        cur()[+t.dataset.i][t.dataset.k] = isNaN(v) ? 0 : Math.max(0, v); save();
+      }
+    });
+
+    $("clear").onclick = () => {
+      if (!cur().length) return;
+      if (confirm("Remover todos os exercícios de " + DAYS[S.day][1] + "?")) { S.plan[S.day] = []; save(); render() }
+    };
+
+    /* seleção de exercícios */
+    function renderCatalog() {
+      const q = $("q").value.trim().toLowerCase();
+      $("chips").innerHTML = Object.keys(CAT).map(g => `<button class="chip ${g === filter ? "on" : ""}" data-g="${g}">${g}</button>`).join("");
+      let items = [];
+      if (q) { for (const g in CAT) CAT[g].forEach(n => { if (n.toLowerCase().includes(q)) items.push([n, g]) }) }
+      else items = CAT[filter].map(n => [n, filter]);
+      let html = items.map(([n, g]) => `<button class="it" data-n="${esc(n)}" data-grp="${g}">${esc(n)}<small>${g}</small></button>`).join("");
+      if (q && !items.some(([n]) => n.toLowerCase() === q)) {
+        html += `<button class="it" data-n="${esc($("q").value.trim())}" data-grp="Personalizado">Criar “${esc($("q").value.trim())}”<small>novo</small></button>`;
+      }
+      $("catalog").innerHTML = html;
+    }
+    function openSheet() { $("q").value = ""; renderCatalog(); $("sheet").classList.add("open") }
+    function closeSheet() { $("sheet").classList.remove("open") }
+    $("add").onclick = openSheet;
+    $("close").onclick = closeSheet;
+    $("sheet").addEventListener("click", ev => {
+      if (ev.target === $("sheet")) return closeSheet();
+      const c = ev.target.closest(".chip");
+      if (c) { filter = c.dataset.g; $("q").value = ""; renderCatalog(); return }
+      const it = ev.target.closest(".it");
+      if (it) {
+        cur().push({ name: it.dataset.n, group: it.dataset.grp, sets: 3, reps: 12, kg: 0, done: false });
+        save(); render(); toast("Adicionado: " + it.dataset.n);
+      }
+    });
+    $("q").addEventListener("input", renderCatalog);
+
+    render();
+  </script>
+</body>
+
+</html>
